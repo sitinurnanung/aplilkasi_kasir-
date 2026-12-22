@@ -16,7 +16,11 @@ from flask import (
     send_from_directory,
 )
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "toko.db")
+if os.environ.get("VERCEL"):
+    DB_PATH = "/tmp/toko.db"
+else:
+    DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "toko.db")
+
 app = Flask(__name__)
 app.secret_key = "kasir-super-secret-key-2026"
 
@@ -40,6 +44,9 @@ def close_db(exc):
         db.close()
 
 def init_db():
+    db_dir = os.path.dirname(DB_PATH)
+    if db_dir:
+        os.makedirs(db_dir, exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.executescript("""
